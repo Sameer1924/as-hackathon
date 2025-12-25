@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIET Aspirasys Pro | Enterprise Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. CSS VARIABLES & THEME
+           ========================================= */
+        :root {
+            --brand-primary: #4F46E5;
+            --brand-primary-hover: #4338CA;
+            --brand-surface: #EEF2FF;
+            --bg-body: #F1F5F9;
+            --bg-surface: #FFFFFF;
+            --bg-sidebar: #0F172A;
+            --bg-input: #FFFFFF;
+            --text-main: #1E293B;
+            --text-secondary: #64748B;
+            --text-inverted: #FFFFFF;
+            --border-color: #E2E8F0;
+            --color-success: #10B981; --bg-success: #D1FAE5;
+            --color-warning: #F59E0B; --bg-warning: #FEF3C7;
+            --color-error: #EF4444; --bg-error: #FEE2E2;
+            --color-info: #3B82F6; --bg-info: #DBEAFE;
+            --sidebar-width: 260px;
+            --header-height: 64px;
+            --radius-md: 8px; --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --brand-primary: #6366F1;
+            --brand-surface: #1E1B4B;
+            --bg-body: #0F172A;
+            --bg-surface: #1E293B;
+            --bg-sidebar: #020617;
+            --bg-input: #0F172A;
+            --text-main: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --border-color: #334155;
+            --bg-success: #064E3B;
+            --bg-warning: #78350F;
+            --bg-error: #7F1D1D;
+            --color-info: #60A5FA; --bg-info: #1E3A8A;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.5);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: var(--text-main); font-size: 15px; line-height: 1.6; overflow: hidden; transition: background-color 0.3s ease; }
+        a { text-decoration: none; color: inherit; }
+        button { border: none; background: none; cursor: pointer; font-family: inherit; }
+        input, select, textarea { font-family: inherit; }
+        .hidden { display: none !important; }
+
+        /* UI COMPONENTS */
+        .icon { width: 20px; height: 20px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--brand-primary); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: var(--radius-md); font-weight: 600; transition: all 0.2s; white-space: nowrap; font-size: 0.9rem; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background-color: var(--brand-primary); color: var(--text-inverted); }
+        .btn-secondary { border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-secondary:hover { background-color: var(--bg-body); }
+        .btn-danger { background-color: var(--bg-error); color: var(--color-error); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge.success { background: var(--bg-success); color: var(--color-success); }
+        .badge.warning { background: var(--bg-warning); color: var(--color-warning); }
+        .badge.info { background: var(--bg-info); color: var(--color-info); }
+        .badge.brand { background: var(--brand-surface); color: var(--brand-primary); }
+        .form-input { width: 100%; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-input); color: var(--text-main); }
+        .form-input:focus { outline: none; border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+        /* GRAPH STYLES */
+        .chart-container {
+            width: 100%; height: 200px; margin-top: 20px; position: relative;
+            border-bottom: 2px solid var(--border-color); border-left: 2px solid var(--border-color);
+            display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 0;
+        }
+        .chart-bar {
+            width: 12%; background: linear-gradient(to top, var(--brand-primary), #818CF8);
+            border-radius: 4px 4px 0 0; opacity: 0.8; transition: height 1s ease-out, opacity 0.2s; position: relative;
+        }
+        .chart-bar:hover { opacity: 1; }
+        .chart-bar::after {
+            content: attr(data-val); position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            font-size: 0.75rem; color: var(--text-main); font-weight: bold;
+        }
+        .chart-label { position: absolute; bottom: -25px; width: 100%; text-align: center; font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* LAYOUT */
+        #app-layout { display: flex; height: 100vh; }
+        .sidebar { width: var(--sidebar-width); background: var(--bg-sidebar); color: #94A3B8; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,0.05); transition: transform 0.3s ease; z-index: 50; }
+        .sidebar-header { height: var(--header-height); display: flex; align-items: center; padding: 0 24px; font-size: 1.25rem; font-weight: 700; color: #F8FAFC; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .nav-links { flex: 1; padding: 24px 16px; overflow-y: auto; }
+        .nav-item { display: flex; align-items: center; padding: 12px 16px; margin-bottom: 4px; border-radius: var(--radius-md); color: inherit; cursor: pointer; transition: all 0.2s; }
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: #FFF; transform: translateX(4px); }
+        .nav-item.active { background: var(--brand-primary); color: #FFF; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .user-mini { padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--brand-primary), #818CF8); color: white; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        
+        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; }
+        .top-header { height: var(--header-height); background: var(--bg-surface); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+        .content-area { flex: 1; overflow-y: auto; padding: 32px; }
+        .grid-dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: var(--text-main); line-height: 1.2; margin: 8px 0; }
+        .stat-label { font-size: 0.9rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .project-img { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 15px; border: 1px solid var(--border-color); background: var(--bg-body); }
+
+        /* AUTH & MODALS */
+        #auth-view { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--bg-body); z-index: 1000; display: flex; align-items: center; justify-content: center; background-image: radial-gradient(var(--border-color) 1px, transparent 1px); background-size: 24px 24px; }
+        .auth-card { width: 100%; max-width: 400px; background: var(--bg-surface); padding: 40px; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); border: 1px solid var(--border-color); animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        #toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: var(--bg-surface); padding: 16px 20px; border-radius: var(--radius-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-left: 4px solid var(--brand-primary); color: var(--text-main); display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease; min-width: 300px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content { background: var(--bg-surface); width: 90%; max-width: 600px; padding: 32px; border-radius: 16px; transform: scale(0.95) translateY(10px); transition: transform 0.3s; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); max-height: 85vh; overflow-y: auto; }
+        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+
+        @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeUp { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .stagger-item { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+        .stagger-item:nth-child(1) { animation-delay: 0.1s; }
+        .stagger-item:nth-child(2) { animation-delay: 0.2s; }
+        .stagger-item:nth-child(3) { animation-delay: 0.3s; }
+        .stagger-item:nth-child(4) { animation-delay: 0.4s; }
+
+        .menu-toggle-btn { display: none; font-size: 1.5rem; }
+        @media (max-width: 1024px) { .sidebar { position: absolute; height: 100%; transform: translateX(-100%); z-index: 100; box-shadow: 10px 0 20px rgba(0,0,0,0.2); } .sidebar.open { transform: translateX(0); } .menu-toggle-btn { display: block; } .content-area { padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <!-- UTILS -->
+    <div id="toast-container"></div>
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content" id="modal-content"></div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <main id="auth-view">
+        <div class="auth-card">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div style="font-size:3rem; margin-bottom:10px;">🚀</div>
+                <h1 style="color: var(--brand-primary); font-size: 1.8rem; font-weight:800;">TIET Aspirasys Pro</h1>
+                <p style="color: var(--text-secondary);">Enterprise Workspace</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group"><label class="form-label">Email</label><input type="email" id="email" class="form-input" placeholder="student@company.com" required></div>
+                <div class="form-group"><label class="form-label">Password</label><input type="password" id="password" class="form-input" placeholder="••••••••" required></div>
+                <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%;">Access Dashboard</button>
+            </form>
+            <p style="text-align:center; margin-top:20px; font-size:0.8rem; color:var(--text-secondary);">Secure SSO Login</p>
+        </div>
+    </main>
+
+    <!-- MAIN APP -->
+    <div id="app-layout" class="hidden">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div style="flex:1;">TIET Aspirasys <span style="opacity:0.7;">Pro</span></div>
+                <button id="sidebar-close" class="menu-toggle-btn" style="color:white; background:none; border:none;">&times;</button>
+            </div>
+            <nav class="nav-links">
+                <div class="nav-item active" data-link="dashboard"><span style="margin-right:12px;">📊</span> Dashboard</div>
+                <div class="nav-item" data-link="my-courses"><span style="margin-right:12px;">📚</span> Learning Path</div>
+                <div class="nav-item" data-link="my-projects"><span style="margin-right:12px;">💻</span> Projects</div>
+                <div class="nav-item" data-link="my-timesheets"><span style="margin-right:12px;">⏱️</span> Timesheets</div>
+                <div class="nav-item" data-link="my-interviews"><span style="margin-right:12px;">🤝</span> Interviews</div>
+                <div class="nav-item" data-link="announcements"><span style="margin-right:12px;">📢</span> Notices</div>
+                <div class="nav-item" data-link="achievements"><span style="margin-right:12px;">🏆</span> Achievements</div>
+                <div class="nav-item" data-link="daily-goals"><span style="margin-right:12px;">🎯</span> Daily Goals</div>
+                <div class="nav-item" data-link="my-profile"><span style="margin-right:12px;">⚙️</span> Profile</div>
+            </nav>
+            <div class="user-mini">
+                <div id="sidebar-avatar" class="user-avatar">JD</div>
+                <div style="flex:1;">
+                    <div id="sidebar-name" style="color:white; font-weight:600;">John Doe</div>
+                    <div style="color:#94A3B8; font-size:0.8rem;">Frontend Intern</div>
+                </div>
+                <button id="logout-btn" style="color:#F87171; background:none; border:none; font-size:1.2rem;">⏻</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button id="menu-toggle" class="menu-toggle-btn btn-secondary" style="padding:4px 8px;">☰</button>
+                    <h2 id="page-title" style="font-size:1.2rem; font-weight:700;">Dashboard</h2>
+                </div>
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <button id="theme-btn" class="btn-secondary" style="border:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;">🌙</button>
+                    <span class="badge brand">v3.0 Live</span>
+                </div>
+            </header>
+            <div id="content-area" class="content-area"></div>
+        </main>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        const App = {
+            state: {
+                theme: localStorage.getItem('ios_theme') || 'light',
+                user: JSON.parse(localStorage.getItem('ios_user')) || null,
+                currentPage: 'dashboard',
+                projects: JSON.parse(localStorage.getItem('ios_projects')) || [
+                    { id: 1, name: 'SaaS Analytics', stack: 'React', status: 'In Review', img: '', git: '#', demo: '#' },
+                    { id: 2, name: 'API Gateway', stack: 'Node', status: 'Active', img: '', git: '#', demo: '#' }
+                ],
+                goals: JSON.parse(localStorage.getItem('ios_goals')) || [ { id: 1, text: 'Fix navigation bug', completed: false, priority: 'High' } ],
+                timesheets: JSON.parse(localStorage.getItem('ios_timesheets')) || [ { id: 1, date: '2023-10-24', task: 'UI Design', hours: 5 } ],
+                courses: JSON.parse(localStorage.getItem('ios_courses')) || [ { id: 1, title: 'Advanced React Patterns', progress: 60, notes: 'Great course' } ],
+                interviews: JSON.parse(localStorage.getItem('ios_interviews')) || [ { id: 1, company: 'Google', role: 'UX Intern', date: '2023-11-15', status: 'Scheduled' } ],
+                achievements: JSON.parse(localStorage.getItem('ios_achievements')) || [ { id: 1, title: 'Top Performer', date: '2023-10-01', description: 'Awarded for consistent high-quality code.' } ],
+                announcements: [ { id: 1, title: 'Winter Break', date: '2023-12-01', content: 'Office closed Dec 24 - Jan 1.' } ]
+            },
+
+            icons: {
+                moon: `<svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+                sun: `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+            },
+
+            init() {
+                this.applyTheme();
+                this.bindEvents();
+                this.checkAuth();
+            },
+
+            saveData() {
+                try {
+                    localStorage.setItem('ios_projects', JSON.stringify(this.state.projects));
+                    localStorage.setItem('ios_goals', JSON.stringify(this.state.goals));
+                    localStorage.setItem('ios_timesheets', JSON.stringify(this.state.timesheets));
+                    localStorage.setItem('ios_courses', JSON.stringify(this.state.courses));
+                    localStorage.setItem('ios_interviews', JSON.stringify(this.state.interviews));
+                    localStorage.setItem('ios_achievements', JSON.stringify(this.state.achievements));
+                    this.navigate(this.state.currentPage); 
+                } catch (e) { this.showToast('Storage Limit Reached!', 'warning'); }
+            },
+
+            renderViews(page) {
+                const { projects, goals, timesheets, courses, interviews, announcements, achievements, user } = this.state;
+
+                switch(page) {
+                    case 'dashboard':
+                        return `
+                            <div class="grid-dashboard">
+                                <div class="card stagger-item">
+                                    <div class="stat-label">Weekly Activity</div>
+                                    <div class="chart-container">
+                                        <div class="chart-bar" style="height: 40%;" data-val="Mon"><span class="chart-label">Mon</span></div>
+                                        <div class="chart-bar" style="height: 70%;" data-val="Tue"><span class="chart-label">Tue</span></div>
+                                        <div class="chart-bar" style="height: 50%;" data-val="Wed"><span class="chart-label">Wed</span></div>
+                                        <div class="chart-bar" style="height: 90%;" data-val="Thu"><span class="chart-label">Thu</span></div>
+                                        <div class="chart-bar" style="height: 60%;" data-val="Fri"><span class="chart-label">Fri</span></div>
+                                        <div class="chart-bar" style="height: 30%;" data-val="Sat"><span class="chart-label">Sat</span></div>
+                                    </div>
+                                </div>
+                                <div class="card stagger-item" style="animation-delay: 0.1s;">
+                                    <div class="stat-label">Tasks Pending</div>
+                                    <div class="stat-value" style="color:var(--color-warning);">${goals.filter(g=>!g.completed).length}</div>
+                                    <div class="text-secondary" style="font-size:0.85rem;">Needs Attention</div>
+                                    <button class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="App.navigate('daily-goals')">View Goals</button>
+                                </div>
+                                <div class="card stagger-item" style="animation-delay: 0.2s;">
+                                    <div class="stat-label">Upcoming Interview</div>
+                                    ${interviews.length > 0 ? `<div style="margin-top:10px;"><strong>${interviews[0].company}</strong><br><span style="font-size:0.85rem; color:var(--text-secondary);">${interviews[0].date}</span></div>` : '<div style="margin-top:10px; color:var(--text-secondary);">No scheduled interviews.</div>'}
+                                </div>
+                            </div>`;
+
+                    case 'my-projects':
+                        return `
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                                <p class="text-secondary">Portfolio & Work.</p>
+                                <button class="btn btn-primary" onclick="App.openAddProjectModal()">+ Add Project</button>
+                            </div>
+                            <div class="grid-dashboard">
+                                ${projects.map(p => `
+                                    <div class="card stagger-item">
+                                        <img src="${p.img || 'https://via.placeholder.com/400x200?text=Project+Image'}" class="project-img" alt="Project">
+                                        <div style="display:flex; justify-content:space-between; align-items:start;">
+                                            <div>
+                                                <h3 style="font-weight:700;">${p.name}</h3>
+                                                <span class="badge brand" style="margin-top:5px;">${p.stack}</span>
+                                            </div>
+                                            <span class="badge ${p.status === 'Active' ? 'success' : 'warning'}">${p.status}</span>
+                                        </div>
+                                        <div style="margin-top:15px; display:flex; gap:10px;">
+                                            <a href="${p.git || '#'}" target="_blank" class="btn btn-secondary btn-sm" style="flex:1;">GitHub</a>
+                                            <a href="${p.demo || '#'}" target="_blank" class="btn btn-secondary btn-sm" style="flex:1;">Live</a>
+                                            <button class="btn btn-danger btn-sm" onclick="App.deleteProject(${p.id})">&times;</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>`;
+
+                    case 'my-courses':
+                        return `
+                            <div class="grid-dashboard">
+                                ${courses.map(c => `
+                                    <div class="card stagger-item">
+                                        <h3 style="font-weight:700; margin-bottom:5px;">${c.title}</h3>
+                                        <div style="background:var(--bg-body); height:8px; border-radius:4px; margin:10px 0; overflow:hidden;">
+                                            <div style="width:${c.progress}%; background:var(--brand-primary); height:100%; transition: width 0.3s;"></div>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-secondary); margin:10px 0;">
+                                            <span>${c.progress}% Done</span>
+                                        </div>
+                                        <div style="display:flex; gap:10px;">
+                                            <button class="btn btn-secondary" style="flex:1;" onclick="App.openCourseNotes(${c.id})">Notes</button>
+                                            <button class="btn btn-primary" style="flex:1;" onclick="App.updateCourseProgress(${c.id})">Continue</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>`;
+
+                    case 'daily-goals':
+                        return `
+                            <div class="card stagger-item">
+                                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                                    <input type="text" id="new-goal-input" class="form-input" placeholder="New goal..." style="margin-bottom:0;">
+                                    <select id="new-goal-prio" class="form-input" style="width:120px; margin-bottom:0;">
+                                        <option value="High">High</option>
+                                        <option value="Med">Med</option>
+                                        <option value="Low">Low</option>
+                                    </select>
+                                    <button class="btn btn-primary" onclick="App.addGoal()">Add</button>
+                                </div>
+                                <ul style="list-style:none;">
+                                    ${goals.map((g, idx) => `
+                                        <li style="display:flex; align-items:center; gap:12px; padding:12px; border-bottom:1px solid var(--border-color);">
+                                            <input type="checkbox" ${g.completed ? 'checked' : ''} onchange="App.toggleGoal(${idx})" style="width:18px; height:18px; accent-color:var(--brand-primary);">
+                                            <div style="flex:1;">
+                                                <span style="${g.completed ? 'text-decoration:line-through; opacity:0.5;' : ''}">${g.text}</span>
+                                                <span class="badge ${g.priority === 'High' ? 'warning' : 'info'}" style="font-size:0.6rem; margin-left:5px;">${g.priority || 'Gen'}</span>
+                                            </div>
+                                            <button onclick="App.deleteGoal(${idx})" style="color:var(--color-error); background:none; border:none; cursor:pointer;">&times;</button>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>`;
+
+                    case 'my-interviews':
+                        return `
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                                <h3 style="font-weight:700;">Interview Schedule</h3>
+                                <button class="btn btn-primary" onclick="App.openAddInterviewModal()">+ Schedule New</button>
+                            </div>
+                            <div class="grid-dashboard" style="grid-template-columns: 1fr;">
+                                ${interviews.length > 0 ? interviews.map(i => `
+                                    <div class="card stagger-item" style="border-left:4px solid ${i.status === 'Scheduled' ? 'var(--color-warning)' : 'var(--color-success)'};">
+                                        <div style="display:flex; justify-content:space-between;">
+                                            <div>
+                                                <h3 style="font-weight:700;">${i.company}</h3>
+                                                <p style="color:var(--text-secondary);">${i.role} • ${i.date}</p>
+                                            </div>
+                                            <span class="badge ${i.status === 'Scheduled' ? 'warning' : 'success'}">${i.status}</span>
+                                        </div>
+                                    </div>
+                                `).join('') : '<div class="card">No interviews scheduled.</div>'}
+                            </div>`;
+
+                    case 'achievements':
+                        return `
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                                <h3>Achievements</h3>
+                                <button class="btn btn-primary" onclick="App.openAddAchievementModal()">+ Add New</button>
+                            </div>
+                            <div class="grid-dashboard">
+                                ${achievements.map((a, idx) => `
+                                    <div class="card stagger-item" style="text-align:center;">
+                                        <div style="font-size:2.5rem; margin-bottom:10px;">🏆</div>
+                                        <h3 style="font-weight:700;">${a.title}</h3>
+                                        <p style="color:var(--text-secondary); margin-bottom:10px;">${a.date}</p>
+                                        <p>${a.description}</p>
+                                        <button class="btn btn-danger btn-sm" onclick="App.deleteAchievement(${a.id})" style="margin-top:10px;">Remove</button>
+                                    </div>
+                                `).join('')}
+                            </div>`;
+
+                    case 'my-timesheets':
+                        const totalHours = timesheets.reduce((acc, curr) => acc + Number(curr.hours), 0);
+                        return `
+                            <div class="card stagger-item">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                                    <h3>Weekly Log: ${totalHours} Hours</h3>
+                                    <button class="btn btn-primary" onclick="App.openTimeModal()">+ Log Time</button>
+                                </div>
+                                <table style="width:100%; text-align:left;">
+                                    <tr style="color:var(--text-secondary);"><th style="padding:8px;">Date</th><th>Task</th><th>Hours</th></tr>
+                                    ${timesheets.map(t => `<tr><td style="padding:8px; border-top:1px solid var(--border-color);">${t.date}</td><td style="border-top:1px solid var(--border-color);">${t.task}</td><td style="border-top:1px solid var(--border-color);"><strong>${t.hours}h</strong></td></tr>`).join('')}
+                                </table>
+                            </div>`;
+
+                    case 'announcements':
+                        return `<div class="card stagger-item"><h3>Notices</h3>${announcements.map(a => `<div style="padding:15px 0; border-bottom:1px solid var(--border-color);"><strong>${a.title}</strong><span style="float:right; color:var(--text-secondary); font-size:0.8rem;">${a.date}</span><p style="margin-top:5px; color:var(--text-secondary);">${a.content}</p></div>`).join('')}</div>`;
+
+                    case 'my-profile':
+                        return `
+                            <div class="card stagger-item" style="max-width:600px; margin:0 auto;">
+                                <h3>Edit Profile</h3>
+                                <form onsubmit="event.preventDefault(); App.saveProfile();">
+                                    <div class="form-group"><label class="form-label">Name</label><input type="text" id="prof-name" class="form-input" value="${user.name}"></div>
+                                    <div class="form-group"><label class="form-label">Role</label><input type="text" id="prof-role" class="form-input" value="${user.role}"></div>
+                                    <div style="text-align:right;"><button class="btn btn-primary">Save Changes</button></div>
+                                </form>
+                            </div>`;
+
+                    default: return `<div class="card">Loading...</div>`;
+                }
+            },
+
+            // --- 4. ACTION FUNCTIONS ---
+            openAddProjectModal() {
+                this.openModal(`<h3>Add Project</h3><input id="p-name" class="form-input" placeholder="Project Name" style="margin-top:10px;"><input id="p-stack" class="form-input" placeholder="Tech Stack"><input id="p-git" class="form-input" placeholder="GitHub URL"><input id="p-demo" class="form-input" placeholder="Live Demo URL"><p style="font-size:0.8rem; margin-bottom:5px;">Image</p><input type="file" id="p-img-file" class="form-input" accept="image/*"><button class="btn btn-primary" onclick="App.createProject()">Save</button>`);
+            },
+            createProject() {
+                const name = document.getElementById('p-name').value;
+                const stack = document.getElementById('p-stack').value;
+                const git = document.getElementById('p-git').value;
+                const demo = document.getElementById('p-demo').value;
+                const fileInput = document.getElementById('p-img-file');
+                
+                if(!name) return this.showToast('Name is required', 'warning');
+
+                const save = (imgUrl) => {
+                    this.state.projects.push({ id: Date.now(), name, stack, status: 'Active', git, demo, img: imgUrl });
+                    this.saveData();
+                    this.closeModal();
+                    this.showToast('Project Added!', 'success');
+                };
+
+                if(fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => save(e.target.result);
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else { save(''); }
+            },
+            deleteProject(id) { if(confirm('Delete project?')) { this.state.projects = this.state.projects.filter(p => p.id !== id); this.saveData(); this.showToast('Deleted', 'success'); } },
+
+            openCourseNotes(id) {
+                const c = this.state.courses.find(c => c.id === id);
+                this.openModal(`<h3>Notes: ${c.title}</h3><textarea id="c-notes" class="form-input" rows="5">${c.notes || ''}</textarea><button class="btn btn-primary" onclick="App.saveNotes(${id})">Save Notes</button>`);
+            },
+            saveNotes(id) {
+                const note = document.getElementById('c-notes').value;
+                const c = this.state.courses.find(c => c.id === id);
+                c.notes = note; this.saveData(); this.closeModal(); this.showToast('Notes Saved', 'success');
+            },
+            updateCourseProgress(id) {
+                const c = this.state.courses.find(c => c.id === id);
+                if(c.progress < 100) { c.progress += 10; this.saveData(); this.showToast('+10% Progress', 'success'); }
+            },
+
+            addGoal() {
+                const text = document.getElementById('new-goal-input').value;
+                const prio = document.getElementById('new-goal-prio').value;
+                if(!text) return;
+                this.state.goals.push({ id: Date.now(), text, priority: prio, completed: false });
+                this.saveData();
+            },
+            toggleGoal(idx) { this.state.goals[idx].completed = !this.state.goals[idx].completed; this.saveData(); },
+            deleteGoal(idx) { this.state.goals.splice(idx, 1); this.saveData(); },
+
+            openAddInterviewModal() { this.openModal(`<h3>Schedule</h3><input id="i-comp" class="form-input" placeholder="Company"><input id="i-role" class="form-input" placeholder="Role"><input type="date" id="i-date" class="form-input"><button class="btn btn-primary" onclick="App.addInterview()">Save</button>`); },
+            addInterview() {
+                const company = document.getElementById('i-comp').value;
+                const role = document.getElementById('i-role').value;
+                const date = document.getElementById('i-date').value;
+                if(!company) return;
+                this.state.interviews.push({ id: Date.now(), company, role, date, status: 'Scheduled' });
+                this.saveData(); this.closeModal();
+            },
+
+            openAddAchievementModal() { this.openModal(`<h3>Add Achievement</h3><input id="a-title" class="form-input" placeholder="Title"><input id="a-desc" class="form-input" placeholder="Description"><input type="date" id="a-date" class="form-input"><button class="btn btn-primary" onclick="App.addAch()">Save</button>`); },
+            addAch() {
+                const title = document.getElementById('a-title').value;
+                const description = document.getElementById('a-desc').value;
+                const date = document.getElementById('a-date').value;
+                this.state.achievements.push({ id: Date.now(), title, description, date });
+                this.saveData(); this.closeModal();
+            },
+            deleteAchievement(id) { this.state.achievements = this.state.achievements.filter(a => a.id !== id); this.saveData(); },
+
+            openTimeModal() { this.openModal(`<h3>Log Time</h3><input type="date" id="t-date" class="form-input"><input id="t-task" class="form-input" placeholder="Task"><input id="t-hr" type="number" class="form-input" placeholder="Hours"><button class="btn btn-primary" onclick="App.addTime()">Log</button>`); },
+            addTime() {
+                const date = document.getElementById('t-date').value;
+                const task = document.getElementById('t-task').value;
+                const hours = document.getElementById('t-hr').value;
+                this.state.timesheets.unshift({ id: Date.now(), date, task, hours });
+                this.saveData(); this.closeModal();
+            },
+
+            saveProfile() {
+                const name = document.getElementById('prof-name').value;
+                const role = document.getElementById('prof-role').value;
+                this.state.user.name = name;
+                this.state.user.role = role;
+                localStorage.setItem('ios_user', JSON.stringify(this.state.user));
+                document.getElementById('sidebar-name').textContent = name;
+                this.showToast('Profile Updated!', 'success');
+            },
+
+            navigate(page) {
+                this.state.currentPage = page;
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                const link = document.querySelector(`.nav-item[data-link="${page}"]`);
+                if(link) link.classList.add('active');
+                if(window.innerWidth < 1024) document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('content-area').innerHTML = this.renderViews(page);
+                document.getElementById('page-title').textContent = page.replace('my-', '').toUpperCase();
+            },
+
+            checkAuth() {
+                const auth = document.getElementById('auth-view');
+                const layout = document.getElementById('app-layout');
+                if(this.state.user) {
+                    auth.classList.add('hidden');
+                    layout.classList.remove('hidden');
+                    document.getElementById('sidebar-name').textContent = this.state.user.name;
+                    document.getElementById('sidebar-avatar').textContent = this.state.user.name.charAt(0);
+                    this.navigate('dashboard');
+                    this.checkNotifications();
+                } else {
+                    auth.classList.remove('hidden');
+                    layout.classList.add('hidden');
+                }
+            },
+
+            checkNotifications() {
+                const pending = this.state.goals.filter(g => !g.completed).length;
+                if(pending > 0) setTimeout(() => this.showToast(`🔔 ${pending} tasks pending`, 'warning'), 1500);
+            },
+
+            login(e) {
+                e.preventDefault();
+                setTimeout(() => {
+                    this.state.user = { name: 'John Doe', role: 'Intern' };
+                    localStorage.setItem('ios_user', JSON.stringify(this.state.user));
+                    this.checkAuth();
+                }, 500);
+            },
+            logout() { localStorage.removeItem('ios_user'); location.reload(); },
+
+            showToast(msg, type='success') {
+                const div = document.createElement('div');
+                div.className = 'toast';
+                div.innerHTML = `<span>${msg}</span>`;
+                if(type === 'warning') div.style.borderLeftColor = 'var(--color-warning)';
+                if(type === 'info') div.style.borderLeftColor = 'var(--color-info)';
+                document.getElementById('toast-container').appendChild(div);
+                setTimeout(() => { div.style.opacity='0'; setTimeout(()=>div.remove(),300); }, 3000);
+            },
+
+            openModal(html) {
+                const overlay = document.getElementById('modal-overlay');
+                document.getElementById('modal-content').innerHTML = `<div style="text-align:right; margin-bottom:10px; cursor:pointer;" onclick="App.closeModal()">&times;</div>${html}`;
+                overlay.classList.add('active');
+            },
+            closeModal() { document.getElementById('modal-overlay').classList.remove('active'); },
+
+            toggleTheme() {
+                this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('ios_theme', this.state.theme);
+                this.applyTheme();
+            },
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.state.theme);
+                document.getElementById('theme-btn').innerHTML = this.state.theme === 'light' ? this.icons.moon : this.icons.sun;
+            },
+
+            bindEvents() {
+                document.getElementById('login-form').addEventListener('submit', (e) => this.login(e));
+                document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+                document.getElementById('theme-btn').addEventListener('click', () => this.toggleTheme());
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.onclick = () => this.navigate(item.dataset.link);
+                });
+                document.getElementById('menu-toggle').onclick = () => document.getElementById('sidebar').classList.add('open');
+                document.getElementById('sidebar-close').onclick = () => document.getElementById('sidebar').classList.remove('open');
+                const overlay = document.getElementById('modal-overlay');
+                overlay.onclick = (e) => { if(e.target === overlay) overlay.classList.remove('active'); };
+            }
+        };
+
+        window.App = App;
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
